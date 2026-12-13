@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommandTable xmlns="http://schemas.microsoft.com/VisualStudio/2005-10-18/CommandTable"
+              xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+  <Extern href="stdidcmd.h" />
+  <Extern href="vsshlids.h" />
+
+  <Commands package="guidSqlRowRecoverPackage">
+
+    <Menus>
+      <!-- Top-level menu under Tools -->
+      <Menu guid="guidSqlRowRecoverCmdSet" id="SqlRowRecoverMenu"
+            priority="0x0100" type="Menu">
+        <Parent guid="guidSHLMainMenu" id="IDG_VS_TOOLS_EXT_TOOLS" />
+        <Strings>
+          <ButtonText>SQL Row Recover</ButtonText>
+        </Strings>
+      </Menu>
+    </Menus>
+
+    <Groups>
+      <Group guid="guidSqlRowRecoverCmdSet" id="SqlRowRecoverMenuGroup"
+             priority="0x0100">
+        <Parent guid="guidSqlRowRecoverCmdSet" id="SqlRowRecoverMenu" />
+      </Group>
+    </Groups>
+
+    <Buttons>
+      <!-- Recover Rows from Log command -->
+      <Button guid="guidSqlRowRecoverCmdSet" id="cmdidRecoverRows"
+              priority="0x0100" type="Button">
+        <Parent guid="guidSqlRowRecoverCmdSet" id="SqlRowRecoverMenuGroup" />
+        <Strings>
+          <ButtonText>Recover Rows from Transaction Log...</ButtonText>
+          <ToolTipText>Scan transaction logs to recover deleted, updated, or inserted rows</ToolTipText>
+        </Strings>
+      </Button>
+
+      <!-- Recover from Backup command -->
+      <Button guid="guidSqlRowRecoverCmdSet" id="cmdidRecoverFromBackup"
+              priority="0x0200" type="Button">
+        <Parent guid="guidSqlRowRecoverCmdSet" id="SqlRowRecoverMenuGroup" />
+        <Strings>
+          <ButtonText>Recover Rows from Backup File...</ButtonText>
+          <ToolTipText>Scan transaction logs in a .bak file to recover rows</ToolTipText>
+        </Strings>
+      </Button>
+    </Buttons>
+
+  </Commands>
+
+  <Symbols>
+    <GuidSymbol name="guidSqlRowRecoverPackage"
+                value="{C3D4E5F6-A7B8-9012-CDEF-345678901234}" />
+
+    <GuidSymbol name="guidSqlRowRecoverCmdSet"
+                value="{D4E5F6A7-B890-1234-CDEF-456789012345}">
+      <IDSymbol name="SqlRowRecoverMenu" value="0x1010" />
+      <IDSymbol name="SqlRowRecoverMenuGroup" value="0x1020" />
+      <IDSymbol name="cmdidRecoverRows" value="0x0100" />
+      <IDSymbol name="cmdidRecoverFromBackup" value="0x0200" />
+    </GuidSymbol>
+  </Symbols>
+
+</CommandTable>

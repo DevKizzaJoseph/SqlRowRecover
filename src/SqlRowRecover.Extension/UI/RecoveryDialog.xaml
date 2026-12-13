@@ -1,0 +1,320 @@
+<Window x:Class="SqlRowRecover.Extension.UI.RecoveryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="clr-namespace:SqlRowRecover.Extension.UI.Converters"
+        Title="SQL Row Recover - Point-in-Time Row Recovery"
+        Height="750" Width="1050"
+        MinHeight="600" MinWidth="850"
+        WindowStartupLocation="CenterScreen"
+        Background="#FF2D2D30"
+        Foreground="#FFF1F1F1"
+        FontFamily="Segoe UI"
+        FontSize="12">
+
+    <Window.Resources>
+        <converters:OperationToColorConverter x:Key="OperationToColorConverter" />
+
+        <!-- Dark theme styles matching SSMS -->
+        <Style x:Key="DarkLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+
+        <Style x:Key="DarkTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="#FF333337" />
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="Padding" Value="4,3" />
+            <Setter Property="CaretBrush" Value="#FFF1F1F1" />
+        </Style>
+
+        <Style x:Key="DarkComboBox" TargetType="ComboBox">
+            <Setter Property="Background" Value="#FF333337" />
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="Padding" Value="4,3" />
+        </Style>
+
+        <Style x:Key="DarkButton" TargetType="Button">
+            <Setter Property="Background" Value="#FF3F3F46" />
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF505058" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="AccentButton" TargetType="Button" BasedOn="{StaticResource DarkButton}">
+            <Setter Property="Background" Value="#FF0078D4" />
+            <Setter Property="BorderBrush" Value="#FF0078D4" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#FF1A8AD4" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.5" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DarkCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+        </Style>
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FF0078D4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,8,0,6" />
+        </Style>
+
+        <Style x:Key="DarkGroupBox" TargetType="GroupBox">
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Margin" Value="0,4" />
+            <Setter Property="Padding" Value="8,4" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Connection Section -->
+        <GroupBox Grid.Row="0" Header=" Connection " Style="{StaticResource DarkGroupBox}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="120" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="100" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="Server:" Style="{StaticResource DarkLabel}" />
+                <TextBox Grid.Column="1" x:Name="txtServer" Style="{StaticResource DarkTextBox}" />
+
+                <TextBlock Grid.Column="2" Text="  Auth:" Style="{StaticResource DarkLabel}" />
+                <ComboBox Grid.Column="3" x:Name="cmbAuth" Style="{StaticResource DarkComboBox}"
+                          SelectionChanged="CmbAuth_SelectionChanged">
+                    <ComboBoxItem Content="Windows" IsSelected="True" />
+                    <ComboBoxItem Content="SQL Server" />
+                </ComboBox>
+
+                <TextBlock Grid.Column="4" Text="  User:" Style="{StaticResource DarkLabel}"
+                           x:Name="lblUser" Visibility="Collapsed" />
+                <TextBox Grid.Column="5" x:Name="txtUser" Style="{StaticResource DarkTextBox}"
+                         Visibility="Collapsed" />
+
+                <TextBlock Grid.Column="6" Text="  Pass:" Style="{StaticResource DarkLabel}"
+                           x:Name="lblPass" Visibility="Collapsed" />
+                <PasswordBox Grid.Column="7" x:Name="txtPass"
+                             Background="#FF333337" Foreground="#FFF1F1F1"
+                             BorderBrush="#FF555555" Padding="4,3"
+                             Visibility="Collapsed" />
+
+                <Button Grid.Column="8" Content="Connect" Style="{StaticResource AccentButton}"
+                        Margin="8,0,0,0" Click="BtnConnect_Click" x:Name="btnConnect" />
+            </Grid>
+        </GroupBox>
+
+        <!-- Target Section -->
+        <GroupBox Grid.Row="1" Header=" Recovery Target " Style="{StaticResource DarkGroupBox}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Database:" Style="{StaticResource DarkLabel}" />
+                <ComboBox Grid.Row="0" Grid.Column="1" x:Name="cmbDatabase" Style="{StaticResource DarkComboBox}"
+                          Margin="0,2" IsEnabled="False"
+                          SelectionChanged="CmbDatabase_SelectionChanged" />
+
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="  Table:" Style="{StaticResource DarkLabel}" />
+                <ComboBox Grid.Row="0" Grid.Column="3" x:Name="cmbTable" Style="{StaticResource DarkComboBox}"
+                          Margin="0,2" IsEnabled="False" />
+
+                <!-- Backup file path (shown only in backup mode) -->
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Backup File:" Style="{StaticResource DarkLabel}"
+                           x:Name="lblBackupFile" Visibility="Collapsed" />
+                <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3"
+                      x:Name="pnlBackupFile" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0" x:Name="txtBackupPath" Style="{StaticResource DarkTextBox}"
+                             Margin="0,2" />
+                    <Button Grid.Column="1" Content="Browse..." Style="{StaticResource DarkButton}"
+                            Margin="4,2,0,2" Click="BtnBrowseBackup_Click" />
+                </Grid>
+            </Grid>
+        </GroupBox>
+
+        <!-- Filters Section -->
+        <GroupBox Grid.Row="2" Header=" Filters " Style="{StaticResource DarkGroupBox}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="From:" Style="{StaticResource DarkLabel}" />
+                <TextBox Grid.Column="1" x:Name="txtFromDate" Style="{StaticResource DarkTextBox}"
+                         Text="" ToolTip="yyyy-MM-dd HH:mm:ss (leave empty for no lower bound)" />
+
+                <TextBlock Grid.Column="2" Text="  To:" Style="{StaticResource DarkLabel}" />
+                <TextBox Grid.Column="3" x:Name="txtToDate" Style="{StaticResource DarkTextBox}"
+                         Text="" ToolTip="yyyy-MM-dd HH:mm:ss (leave empty for no upper bound)" />
+
+                <TextBlock Grid.Column="4" Text="  Operations:" Style="{StaticResource DarkLabel}" />
+                <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="chkInserts" Content="INSERTs" IsChecked="True"
+                              Style="{StaticResource DarkCheckBox}" />
+                    <CheckBox x:Name="chkDeletes" Content="DELETEs" IsChecked="True"
+                              Style="{StaticResource DarkCheckBox}" />
+                    <CheckBox x:Name="chkUpdates" Content="UPDATEs" IsChecked="True"
+                              Style="{StaticResource DarkCheckBox}" />
+                </StackPanel>
+
+                <Button Grid.Column="6" Content="Scan Log" Style="{StaticResource AccentButton}"
+                        Padding="20,5" Click="BtnScan_Click" x:Name="btnScan" IsEnabled="False" />
+            </Grid>
+        </GroupBox>
+
+        <!-- Results Section -->
+        <Grid Grid.Row="3" Margin="0,4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <TextBlock Text="Recovery Results" Style="{StaticResource SectionHeader}" />
+                <TextBlock x:Name="txtResultCount" Style="{StaticResource DarkLabel}"
+                           Margin="12,8,0,6" FontStyle="Italic" Foreground="#FF999999" />
+            </StackPanel>
+
+            <DataGrid Grid.Row="1" x:Name="dgResults"
+                      Background="#FF1E1E1E"
+                      Foreground="#FFF1F1F1"
+                      BorderBrush="#FF555555"
+                      RowBackground="#FF1E1E1E"
+                      AlternatingRowBackground="#FF252526"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#FF3F3F46"
+                      HeadersVisibility="Column"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Extended"
+                      CanUserSortColumns="True"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
+
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="#FF333337" />
+                        <Setter Property="Foreground" Value="#FFF1F1F1" />
+                        <Setter Property="Padding" Value="6,4" />
+                        <Setter Property="BorderBrush" Value="#FF555555" />
+                        <Setter Property="BorderThickness" Value="0,0,1,1" />
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="LSN" Binding="{Binding LSN}" Width="120" />
+                    <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="90">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground"
+                                        Value="{Binding Operation, Converter={StaticResource OperationToColorConverter}}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Header="Timestamp" Binding="{Binding Timestamp, StringFormat='yyyy-MM-dd HH:mm:ss'}"
+                                        Width="150" />
+                    <DataGridTextColumn Header="Values" Binding="{Binding ValuesPreview}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <!-- Undo Scripts Section -->
+        <Grid Grid.Row="4" Margin="0,4">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="150" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <TextBlock Text="Undo Scripts" Style="{StaticResource SectionHeader}" />
+                <Button Content="Generate Undo Scripts" Style="{StaticResource DarkButton}"
+                        Margin="12,4,0,4" Click="BtnGenerateUndo_Click"
+                        x:Name="btnGenerateUndo" IsEnabled="False" />
+                <Button Content="Copy to Clipboard" Style="{StaticResource DarkButton}"
+                        Margin="8,4,0,4" Click="BtnCopyScripts_Click"
+                        x:Name="btnCopyScripts" IsEnabled="False" />
+                <Button Content="Open in New Query" Style="{StaticResource DarkButton}"
+                        Margin="8,4,0,4" Click="BtnOpenInQuery_Click"
+                        x:Name="btnOpenInQuery" IsEnabled="False" />
+            </StackPanel>
+
+            <TextBox Grid.Row="1" x:Name="txtUndoScripts"
+                     Style="{StaticResource DarkTextBox}"
+                     FontFamily="Cascadia Code, Consolas, Courier New"
+                     FontSize="11"
+                     IsReadOnly="True"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto" />
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="5" Background="#FF007ACC" Margin="-12,-0,-12,-12" Padding="8,4">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" x:Name="txtStatus" Text="Ready"
+                           Foreground="White" VerticalAlignment="Center" />
+                <ProgressBar Grid.Column="1" x:Name="progressBar"
+                             Width="200" Height="14" Margin="8,0,0,0"
+                             Visibility="Collapsed"
+                             IsIndeterminate="True" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
