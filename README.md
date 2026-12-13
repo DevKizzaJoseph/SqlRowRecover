@@ -26,6 +26,7 @@ If SSMS is installed in a different location, run `VSIXInstaller.exe` from that 
 - Scans transaction-log records for a selected table, either from the live database or using a backup-file workflow.
 - Filters results by time range and operation.
 - Displays recovered values and generates candidate T-SQL scripts to undo changes.
+- Adapts the recovery dialog controls and colors to the active SSMS/Visual Studio theme.
 - Includes a command-line proof of concept for running the recovery engine outside SSMS.
 
 Transaction-log records may already have been truncated or overwritten. The live scan requires an account with sufficient SQL Server permissions to read the transaction log (typically `sysadmin`). Use a dedicated account with the minimum permissions allowed by your environment and follow your organization's data recovery procedures. SQL connections use encryption and validate the SQL Server certificate by default. For a trusted local/development server using a self-signed certificate, you can explicitly select **Trust server certificate** in the connection dialog; this disables server identity validation and is not recommended for production.
