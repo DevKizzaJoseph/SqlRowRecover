@@ -13,6 +13,14 @@ You do **not** need to clone or download the source code to install a published 
 3. Open the downloaded `.vsix` file and follow the installer prompts. Select **Microsoft SQL Server Management Studio 22** if asked.
 4. Restart SSMS. Find **Tools > SQL Row Recover**, then choose **Recover Rows from Transaction Log...** or **Recover Rows from Backup File...**.
 
+### Update an existing installation
+
+1. Download the latest VSIX from the link above and close SSMS.
+2. Open the VSIX. If the installer updates the installed extension, complete the prompts. If it reports that the extension is already installed and will not update it, uninstall the existing version using the command below, then open the VSIX again to install the new version.
+3. Restart SSMS after installation.
+
+If the uninstall command reports that the extension is not installed, continue with the VSIX installation; there is no installed copy to remove. Make sure to install the VSIX from the latest release, not an older file left in your Downloads folder.
+
 The extension targets 64-bit SSMS 22 and .NET Framework 4.7.2 or later. To uninstall it, close SSMS and run this command from Command Prompt:
 
 ```cmd
