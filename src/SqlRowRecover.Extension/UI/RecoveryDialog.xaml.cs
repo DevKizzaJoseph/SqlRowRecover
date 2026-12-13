@@ -117,7 +117,7 @@ namespace SqlRowRecover.Extension.UI
             {
                 DataSource = txtServer.Text.Trim(),
                 Encrypt = true,
-                TrustServerCertificate = false,
+                TrustServerCertificate = chkTrustServerCertificate.IsChecked == true,
                 ConnectTimeout = 10
             };
 

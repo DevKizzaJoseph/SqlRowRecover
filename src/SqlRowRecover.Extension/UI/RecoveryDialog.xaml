@@ -7,31 +7,36 @@
         MinHeight="600" MinWidth="850"
         WindowStartupLocation="CenterScreen"
         Background="#FF2D2D30"
-        Foreground="#FFF1F1F1"
+        Foreground="White"
         FontFamily="Segoe UI"
         FontSize="12">
 
     <Window.Resources>
-        <converters:OperationToColorConverter x:Key="OperationToColorConverter" />
-
         <!-- Dark theme styles matching SSMS -->
         <Style x:Key="DarkLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="Margin" Value="0,0,8,0" />
         </Style>
 
         <Style x:Key="DarkTextBox" TargetType="TextBox">
-            <Setter Property="Background" Value="#FF333337" />
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderBrush" Value="#FF555555" />
             <Setter Property="Padding" Value="4,3" />
-            <Setter Property="CaretBrush" Value="#FFF1F1F1" />
+            <Setter Property="CaretBrush" Value="White" />
+        </Style>
+
+        <Style x:Key="DarkPasswordBox" TargetType="PasswordBox">
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="#FF555555" />
+            <Setter Property="Padding" Value="4,3" />
         </Style>
 
         <Style x:Key="DarkComboBoxItem" TargetType="ComboBoxItem">
-            <Setter Property="Background" Value="#FF252526" />
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="Padding" Value="6,4" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Style.Triggers>
@@ -44,21 +49,21 @@
                     <Setter Property="Foreground" Value="White" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Foreground" Value="#FF9D9D9D" />
+                    <Setter Property="Foreground" Value="White" />
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <Style x:Key="DarkComboBox" TargetType="ComboBox">
-            <Setter Property="Background" Value="#FF333337" />
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Background" Value="#FF000000" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderBrush" Value="#FF555555" />
             <Setter Property="Padding" Value="4,3" />
             <Setter Property="ItemContainerStyle" Value="{StaticResource DarkComboBoxItem}" />
             <Style.Triggers>
                 <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Background" Value="#FF29292D" />
-                    <Setter Property="Foreground" Value="#FFB8B8B8" />
+                    <Setter Property="Background" Value="#FF000000" />
+                    <Setter Property="Foreground" Value="White" />
                     <Setter Property="Opacity" Value="1" />
                 </Trigger>
             </Style.Triggers>
@@ -66,7 +71,7 @@
 
         <Style x:Key="DarkButton" TargetType="Button">
             <Setter Property="Background" Value="#FF3F3F46" />
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="BorderBrush" Value="#FF555555" />
             <Setter Property="Padding" Value="12,5" />
             <Setter Property="Cursor" Value="Hand" />
@@ -76,7 +81,7 @@
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Background" Value="#FF36363A" />
-                    <Setter Property="Foreground" Value="#FFB8B8B8" />
+                    <Setter Property="Foreground" Value="White" />
                     <Setter Property="BorderBrush" Value="#FF4A4A4A" />
                     <Setter Property="Opacity" Value="1" />
                 </Trigger>
@@ -92,7 +97,7 @@
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                     <Setter Property="Background" Value="#FF36363A" />
-                    <Setter Property="Foreground" Value="#FFB8B8B8" />
+                    <Setter Property="Foreground" Value="White" />
                     <Setter Property="BorderBrush" Value="#FF4A4A4A" />
                     <Setter Property="Opacity" Value="1" />
                 </Trigger>
@@ -100,12 +105,12 @@
         </Style>
 
         <Style x:Key="DarkCheckBox" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="Margin" Value="0,0,12,0" />
         </Style>
 
         <Style x:Key="SectionHeader" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#FF0078D4" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,8,0,6" />
@@ -113,7 +118,7 @@
 
         <Style x:Key="DarkGroupBox" TargetType="GroupBox">
             <Setter Property="BorderBrush" Value="#FF555555" />
-            <Setter Property="Foreground" Value="#FFF1F1F1" />
+            <Setter Property="Foreground" Value="White" />
             <Setter Property="Margin" Value="0,4" />
             <Setter Property="Padding" Value="8,4" />
         </Style>
@@ -143,31 +148,39 @@
                     <ColumnDefinition Width="100" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <TextBlock Grid.Column="0" Text="Server:" Style="{StaticResource DarkLabel}" />
-                <TextBox Grid.Column="1" x:Name="txtServer" Style="{StaticResource DarkTextBox}" />
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Server:" Style="{StaticResource DarkLabel}" />
+                <TextBox Grid.Row="0" Grid.Column="1" x:Name="txtServer" Style="{StaticResource DarkTextBox}" />
 
-                <TextBlock Grid.Column="2" Text="  Auth:" Style="{StaticResource DarkLabel}" />
-                <ComboBox Grid.Column="3" x:Name="cmbAuth" Style="{StaticResource DarkComboBox}"
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="  Auth:" Style="{StaticResource DarkLabel}" />
+                <ComboBox Grid.Row="0" Grid.Column="3" x:Name="cmbAuth" Style="{StaticResource DarkComboBox}"
                           SelectionChanged="CmbAuth_SelectionChanged">
                     <ComboBoxItem Content="Windows" IsSelected="True" />
                     <ComboBoxItem Content="SQL Server" />
                 </ComboBox>
 
-                <TextBlock Grid.Column="4" Text="  User:" Style="{StaticResource DarkLabel}"
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="  User:" Style="{StaticResource DarkLabel}"
                            x:Name="lblUser" Visibility="Collapsed" />
-                <TextBox Grid.Column="5" x:Name="txtUser" Style="{StaticResource DarkTextBox}"
+                <TextBox Grid.Row="0" Grid.Column="5" x:Name="txtUser" Style="{StaticResource DarkTextBox}"
                          Visibility="Collapsed" />
 
-                <TextBlock Grid.Column="6" Text="  Pass:" Style="{StaticResource DarkLabel}"
+                <TextBlock Grid.Row="0" Grid.Column="6" Text="  Pass:" Style="{StaticResource DarkLabel}"
                            x:Name="lblPass" Visibility="Collapsed" />
-                <PasswordBox Grid.Column="7" x:Name="txtPass"
-                             Background="#FF333337" Foreground="#FFF1F1F1"
-                             BorderBrush="#FF555555" Padding="4,3"
+                <PasswordBox Grid.Row="0" Grid.Column="7" x:Name="txtPass"
+                             Style="{StaticResource DarkPasswordBox}"
                              Visibility="Collapsed" />
 
-                <Button Grid.Column="8" Content="Connect" Style="{StaticResource AccentButton}"
+                <Button Grid.Row="0" Grid.Column="8" Content="Connect" Style="{StaticResource AccentButton}"
                         Margin="8,0,0,0" Click="BtnConnect_Click" x:Name="btnConnect" />
+
+                <CheckBox Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="9"
+                          x:Name="chkTrustServerCertificate" Style="{StaticResource DarkCheckBox}"
+                          Content="Trust server certificate (development/self-signed certificates only)"
+                          ToolTip="Disables server identity validation. Use only for a trusted local or development SQL Server." />
             </Grid>
         </GroupBox>
 
@@ -257,15 +270,15 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal">
                 <TextBlock Text="Recovery Results" Style="{StaticResource SectionHeader}" />
                 <TextBlock x:Name="txtResultCount" Style="{StaticResource DarkLabel}"
-                           Margin="12,8,0,6" FontStyle="Italic" Foreground="#FF999999" />
+                           Margin="12,8,0,6" FontStyle="Italic" Foreground="White" />
             </StackPanel>
 
             <DataGrid Grid.Row="1" x:Name="dgResults"
-                      Background="#FF1E1E1E"
-                      Foreground="#FFF1F1F1"
+                      Background="#FF000000"
+                      Foreground="White"
                       BorderBrush="#FF555555"
-                      RowBackground="#FF1E1E1E"
-                      AlternatingRowBackground="#FF252526"
+                      RowBackground="#FF000000"
+                      AlternatingRowBackground="#FF000000"
                       GridLinesVisibility="Horizontal"
                       HorizontalGridLinesBrush="#FF3F3F46"
                       HeadersVisibility="Column"
@@ -278,21 +291,33 @@
 
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
-                        <Setter Property="Background" Value="#FF333337" />
-                        <Setter Property="Foreground" Value="#FFF1F1F1" />
+                        <Setter Property="Background" Value="#FF000000" />
+                        <Setter Property="Foreground" Value="White" />
                         <Setter Property="Padding" Value="6,4" />
                         <Setter Property="BorderBrush" Value="#FF555555" />
                         <Setter Property="BorderThickness" Value="0,0,1,1" />
                     </Style>
                 </DataGrid.ColumnHeaderStyle>
 
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="#FF000000" />
+                        <Setter Property="Foreground" Value="White" />
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#FF094771" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="LSN" Binding="{Binding LSN}" Width="120" />
                     <DataGridTextColumn Header="Operation" Binding="{Binding Operation}" Width="90">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Foreground"
-                                        Value="{Binding Operation, Converter={StaticResource OperationToColorConverter}}" />
+                                <Setter Property="Foreground" Value="White" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Style>
                         </DataGridTextColumn.ElementStyle>

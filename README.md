@@ -28,7 +28,7 @@ If SSMS is installed in a different location, run `VSIXInstaller.exe` from that 
 - Displays recovered values and generates candidate T-SQL scripts to undo changes.
 - Includes a command-line proof of concept for running the recovery engine outside SSMS.
 
-Transaction-log records may already have been truncated or overwritten. The live scan requires an account with sufficient SQL Server permissions to read the transaction log (typically `sysadmin`). Use a dedicated account with the minimum permissions allowed by your environment and follow your organization's data recovery procedures. SQL connections use encryption and validate the SQL Server certificate; configure a trusted server certificate rather than disabling certificate validation if connection setup fails.
+Transaction-log records may already have been truncated or overwritten. The live scan requires an account with sufficient SQL Server permissions to read the transaction log (typically `sysadmin`). Use a dedicated account with the minimum permissions allowed by your environment and follow your organization's data recovery procedures. SQL connections use encryption and validate the SQL Server certificate by default. For a trusted local/development server using a self-signed certificate, you can explicitly select **Trust server certificate** in the connection dialog; this disables server identity validation and is not recommended for production.
 
 ## Command-line proof of concept
 
@@ -66,7 +66,7 @@ src\SqlRowRecover.Extension\bin\Debug\net472\SqlRowRecover.Extension.vsix
 - Generated undo scripts are suggestions, not a substitute for validating the affected rows and transaction context. Inspect every statement and take a backup before executing it.
 - Protect transaction-log and backup files; they may contain sensitive data.
 - The extension runs with the connected user's SQL Server permissions; it is not an authorization boundary and cannot prevent a sufficiently privileged user from misusing recovery access. Distribute VSIX packages only through trusted channels and review source/release provenance.
-- Connections encrypt traffic and validate server certificates. Install a certificate trusted by client machines; do not work around certificate errors by disabling validation.
+- Connections encrypt traffic and validate server certificates by default. The connection dialog offers an explicit certificate-trust override for trusted local/development servers only; never use it for production connections.
 
 ## Contributing
 
