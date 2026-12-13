@@ -1,3 +1,5 @@
+using SqlRowRecover.Core.Recovery;
+
 namespace SqlRowRecover.Core.Models;
 
 /// <summary>

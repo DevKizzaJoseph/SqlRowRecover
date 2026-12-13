@@ -143,22 +143,23 @@ public class TransactionLogReader
 
         var result = new Dictionary<string, (DateTime, string)>();
 
-        await using var conn = new SqlConnection(_connectionString);
+        using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new SqlCommand(sql, conn);
+        using var cmd = new SqlCommand(sql, conn);
         cmd.CommandTimeout = 300;
 
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             var txId = reader.GetString(0);
             var beginTimeStr = reader.IsDBNull(1) ? null : reader.GetString(1);
             var txName = reader.IsDBNull(2) ? "" : reader.GetString(2);
 
-            if (beginTimeStr != null && DateTime.TryParse(beginTimeStr, out var beginTime))
+            if (beginTimeStr != null && DateTime.TryParse(beginTimeStr, out var beginTime)
+                && !result.ContainsKey(txId))
             {
-                result.TryAdd(txId, (beginTime, txName));
+                result.Add(txId, (beginTime, txName));
             }
         }
 
@@ -202,15 +203,15 @@ public class TransactionLogReader
 
         var columns = new List<TableColumnInfo>();
 
-        await using var conn = new SqlConnection(_connectionString);
+        using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new SqlCommand(sql, conn);
+        using var cmd = new SqlCommand(sql, conn);
         cmd.Parameters.AddWithValue("@Schema", schema);
         cmd.Parameters.AddWithValue("@Table", table);
         cmd.CommandTimeout = 30;
 
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             columns.Add(new TableColumnInfo
@@ -239,10 +240,10 @@ public class TransactionLogReader
     {
         var records = new List<TransactionLogRecord>();
 
-        await using var conn = new SqlConnection(_connectionString);
+        using var conn = new SqlConnection(_connectionString);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new SqlCommand(sql, conn);
+        using var cmd = new SqlCommand(sql, conn);
         cmd.CommandTimeout = 600; // Log scans can be slow
         cmd.Parameters.AddWithValue("@TableName", tableName);
         cmd.Parameters.AddWithValue("@MaxRecords", maxRecords);
@@ -250,7 +251,7 @@ public class TransactionLogReader
         if (backupPath != null)
             cmd.Parameters.AddWithValue("@BackupPath", backupPath);
 
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
         {
             var rawOp = reader.GetString(1);

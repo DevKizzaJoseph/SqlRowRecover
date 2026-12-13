@@ -12,16 +12,9 @@ namespace SqlRowRecover.Core.Recovery;
 /// 5. Apply time and operation filters
 /// 6. Return structured results with undo scripts
 /// </summary>
-public class RecoveryEngine
+public class RecoveryEngine(string connectionString)
 {
-    private readonly TransactionLogReader _logReader;
-    private readonly RowDataParser _rowParser;
-
-    public RecoveryEngine(string connectionString)
-    {
-        _logReader = new TransactionLogReader(connectionString);
-        _rowParser = new RowDataParser();
-    }
+    private readonly TransactionLogReader _logReader = new(connectionString);
 
     /// <summary>
     /// Run a full recovery scan and return structured results.
@@ -152,7 +145,7 @@ public class RecoveryEngine
                         if (record.RowLogContents0 != null)
                         {
                             recoveredRow.BeforeValues =
-                                _rowParser.ParseFullRow(record.RowLogContents0, columns);
+                                RowDataParser.ParseFullRow(record.RowLogContents0, columns);
                         }
                         break;
 
@@ -161,18 +154,17 @@ public class RecoveryEngine
                         if (record.RowLogContents0 != null)
                         {
                             recoveredRow.AfterValues =
-                                _rowParser.ParseFullRow(record.RowLogContents0, columns);
+                                RowDataParser.ParseFullRow(record.RowLogContents0, columns);
                         }
                         break;
 
                     case LogOperation.ModifyRow:
                     case LogOperation.ModifyColumns:
                         // For UPDATE, Contents 0 is old, Contents 1 is new
-                        var (oldVals, newVals) = _rowParser.ParseModification(
+                        var (oldVals, newVals) = RowDataParser.ParseModification(
                             record.RowLogContents0,
                             record.RowLogContents1,
-                            columns,
-                            record);
+                            columns);
                         recoveredRow.BeforeValues = oldVals;
                         recoveredRow.AfterValues = newVals;
                         break;

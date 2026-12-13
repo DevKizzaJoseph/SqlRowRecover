@@ -139,7 +139,7 @@ class Program
     static void PrintValues(Dictionary<string, object?> values)
     {
         var entries = values
-            .Where(kv => !kv.Key.StartsWith("_"))
+            .Where(kv => kv.Key.Length == 0 || kv.Key[0] != '_')
             .Select(kv => $"{kv.Key}={FormatDisplay(kv.Value)}")
             .ToList();
 
@@ -159,7 +159,7 @@ class Program
     {
         null => "NULL",
         string s when s.Length > 50 => s[..47] + "...",
-        byte[] b => $"0x{BitConverter.ToString(b[..Math.Min(8, b.Length)]).Replace("-", "")}...",
+        byte[] b => $"0x{System.Convert.ToHexString(b[..Math.Min(8, b.Length)])}...",
         _ => value.ToString() ?? "NULL"
     };
 

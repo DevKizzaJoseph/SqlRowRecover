@@ -135,7 +135,7 @@ namespace SqlRowRecover.Extension.UI
 
         private async Task LoadDatabasesAsync()
         {
-            var databases = new List<string>();
+            List<string> databases = [];
 
             using (var conn = new SqlConnection(_connectionString))
             {
@@ -184,7 +184,7 @@ namespace SqlRowRecover.Extension.UI
                 _connectionString = builder.ConnectionString;
 
                 // Load tables
-                var tables = new List<string>();
+                List<string> tables = [];
                 using (var conn = new SqlConnection(_connectionString))
                 {
                     await conn.OpenAsync();
@@ -281,7 +281,7 @@ namespace SqlRowRecover.Extension.UI
                 }
 
                 // Build operation filter
-                var opFilter = new List<LogOperation>();
+                List<LogOperation> opFilter = [];
                 if (chkInserts.IsChecked == true) opFilter.Add(LogOperation.Insert);
                 if (chkDeletes.IsChecked == true) opFilter.Add(LogOperation.Delete);
                 if (chkUpdates.IsChecked == true)

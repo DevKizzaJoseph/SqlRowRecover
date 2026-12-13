@@ -2,7 +2,7 @@ using SqlRowRecover.Core.Models;
 using System.Globalization;
 using System.Text;
 
-namespace SqlRowRecover.Core.Models;
+namespace SqlRowRecover.Core.Recovery;
 
 /// <summary>
 /// Generates T-SQL undo scripts to reverse detected changes.
@@ -49,7 +49,7 @@ public static class UndoScriptGenerator
             return null;
 
         var cols = row.BeforeValues
-            .Where(kv => !kv.Key.StartsWith("_"))
+            .Where(kv => kv.Key.Length == 0 || kv.Key[0] != '_')
             .ToList();
 
         if (cols.Count == 0)
@@ -98,7 +98,7 @@ public static class UndoScriptGenerator
             return null;
 
         var cols = values
-            .Where(kv => !kv.Key.StartsWith("_") && kv.Value != null)
+            .Where(kv => (kv.Key.Length == 0 || kv.Key[0] != '_') && kv.Value != null)
             .ToList();
 
         if (cols.Count == 0)
@@ -136,11 +136,11 @@ public static class UndoScriptGenerator
             return null;
 
         var oldCols = row.BeforeValues
-            .Where(kv => !kv.Key.StartsWith("_") && !kv.Key.EndsWith(" (possible)"))
+            .Where(kv => (kv.Key.Length == 0 || kv.Key[0] != '_') && !kv.Key.EndsWith(" (possible)"))
             .ToList();
 
         var newCols = row.AfterValues
-            .Where(kv => !kv.Key.StartsWith("_") && !kv.Key.EndsWith(" (possible)"))
+            .Where(kv => (kv.Key.Length == 0 || kv.Key[0] != '_') && !kv.Key.EndsWith(" (possible)"))
             .ToList();
 
         // If we only have "possible" matches, use those with a warning
@@ -200,7 +200,6 @@ public static class UndoScriptGenerator
         string s => $"N'{s.Replace("'", "''")}'",
         bool b => b ? "1" : "0",
         DateTime dt => $"'{dt:yyyy-MM-dd HH:mm:ss.fff}'",
-        DateOnly d => $"'{d:yyyy-MM-dd}'",
         decimal m => m.ToString(CultureInfo.InvariantCulture),
         float f => f.ToString(CultureInfo.InvariantCulture),
         double d => d.ToString(CultureInfo.InvariantCulture),
@@ -209,7 +208,16 @@ public static class UndoScriptGenerator
         int i => i.ToString(),
         long l => l.ToString(),
         Guid g => $"'{g}'",
-        byte[] bytes => $"0x{BitConverter.ToString(bytes).Replace("-", "")}",
+        byte[] bytes => $"0x{FormatHex(bytes)}",
         _ => $"N'{value}'"
     };
+
+    private static string FormatHex(byte[] bytes)
+    {
+#if NET5_0_OR_GREATER
+        return Convert.ToHexString(bytes);
+#else
+        return BitConverter.ToString(bytes).Replace("-", "");
+#endif
+    }
 }

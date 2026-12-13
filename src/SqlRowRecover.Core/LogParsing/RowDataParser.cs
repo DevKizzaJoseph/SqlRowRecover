@@ -23,13 +23,13 @@ namespace SqlRowRecover.Core.LogParsing;
 /// For LOP_MODIFY_ROW, Contents 0 is the old value and Contents 1 is the new value
 /// of the modified portion (not the full row).
 /// </summary>
-public class RowDataParser
+public static class RowDataParser
 {
     /// <summary>
     /// Parse a full row image (from DELETE or INSERT log records).
     /// Returns column name → typed value pairs.
     /// </summary>
-    public Dictionary<string, object?> ParseFullRow(
+    public static Dictionary<string, object?> ParseFullRow(
         byte[] rowData,
         List<TableColumnInfo> columns)
     {
@@ -167,12 +167,11 @@ public class RowDataParser
     /// This is a simplified version — real-world parsing would need
     /// the slot offset to identify which columns changed.
     /// </summary>
-    public (Dictionary<string, object?> OldValues, Dictionary<string, object?> NewValues)
+    public static (Dictionary<string, object?> OldValues, Dictionary<string, object?> NewValues)
         ParseModification(
             byte[]? oldData,
             byte[]? newData,
-            List<TableColumnInfo> columns,
-            TransactionLogRecord record)
+            List<TableColumnInfo> columns)
     {
         // For LOP_MODIFY_ROW, the log stores only the changed bytes
         // at a specific offset within the row. Without knowing the
@@ -241,7 +240,7 @@ public class RowDataParser
         }
     }
 
-    private static object? ReadVariableValue(byte[] data, int offset, int length, TableColumnInfo col)
+    private static string? ReadVariableValue(byte[] data, int offset, int length, TableColumnInfo col)
     {
         try
         {
@@ -277,11 +276,11 @@ public class RowDataParser
         return baseDate.AddDays(daysPart).AddMinutes(minutesPart);
     }
 
-    private static DateOnly ParseDate(byte[] data, int offset)
+    private static DateTime ParseDate(byte[] data, int offset)
     {
         // 3-byte integer representing days since 0001-01-01
         int days = data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16);
-        return DateOnly.FromDateTime(DateTime.MinValue.AddDays(days));
+        return DateTime.MinValue.AddDays(days);
     }
 
     private static Guid ParseGuid(byte[] data, int offset)

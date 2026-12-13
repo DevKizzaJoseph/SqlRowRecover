@@ -164,7 +164,7 @@ namespace SqlRowRecover.Extension.Commands
     // They are defined here to avoid hard dependency issues when the exact
     // assembly version differs.
 
-    [Guid("0E680C7E-5E0F-4B4C-AF82-7E0E6B9AE76F")]
+    [System.Runtime.InteropServices.GuidAttribute("0E680C7E-5E0F-4B4C-AF82-7E0E6B9AE76F")]
     public interface IObjectExplorerService
     {
         void OnObjectExplorerReady();
