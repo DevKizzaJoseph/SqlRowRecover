@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using SqlRowRecover.Core;
 using SqlRowRecover.Core.LogParsing;
 using SqlRowRecover.Core.Models;
 using SqlRowRecover.Core.Recovery;
@@ -115,7 +116,8 @@ namespace SqlRowRecover.Extension.UI
             var builder = new SqlConnectionStringBuilder
             {
                 DataSource = txtServer.Text.Trim(),
-                TrustServerCertificate = true,
+                Encrypt = true,
+                TrustServerCertificate = false,
                 ConnectTimeout = 10
             };
 
@@ -353,11 +355,38 @@ namespace SqlRowRecover.Extension.UI
 
             try
             {
-                var scripts = _lastResult.GenerateUndoScripts();
-                txtUndoScripts.Text = string.Join("\n\n", scripts);
-                btnCopyScripts.IsEnabled = true;
-                btnOpenInQuery.IsEnabled = true;
-                SetStatus($"Generated {scripts.Count} undo scripts");
+                var selectedRows = dgResults.SelectedItems
+                    .OfType<RecoveryRowDisplay>()
+                    .Select(displayRow => displayRow.Row)
+                    .OfType<RecoveredRow>()
+                    .ToList();
+                var rowsToGenerate = selectedRows.Count > 0
+                    ? selectedRows
+                    : _lastResult.Rows;
+                var scripts = rowsToGenerate
+                    .Select(row => UndoScriptGenerator.GenerateUndo(
+                        row, _lastResult.TableName, _lastResult.Columns))
+                    .Where(script => script is not null)
+                    .Cast<string>()
+                    .ToList();
+
+                txtUndoScripts.Text = string.Join(
+                    Environment.NewLine + Environment.NewLine, scripts);
+                btnCopyScripts.IsEnabled = scripts.Count > 0;
+                btnOpenInQuery.IsEnabled = scripts.Count > 0;
+
+                if (scripts.Count == 0)
+                {
+                    SetStatus(selectedRows.Count > 0
+                        ? "No undo scripts could be generated for the selected rows"
+                        : "No undo scripts could be generated for the results");
+                    return;
+                }
+
+                string scope = selectedRows.Count > 0
+                    ? $"{selectedRows.Count} selected row(s)"
+                    : "all recovered rows";
+                SetStatus($"Generated {scripts.Count} undo script(s) for {scope}");
             }
             catch (Exception ex)
             {
@@ -393,14 +422,24 @@ namespace SqlRowRecover.Extension.UI
                         System.IO.Path.GetTempPath(),
                         $"SqlRowRecover_Undo_{DateTime.Now:yyyyMMdd_HHmmss}.sql");
 
-                    string header = $"-- SQL Row Recover - Undo Scripts\n" +
-                                    $"-- Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n" +
-                                    $"-- Database: {cmbDatabase.SelectedItem}\n" +
-                                    $"-- Table: {cmbTable.SelectedItem}\n" +
-                                    $"-- WARNING: Review each statement carefully before executing!\n\n" +
-                                    $"USE [{cmbDatabase.SelectedItem}];\nGO\n\n";
+                    string header = string.Join(Environment.NewLine, new[]
+                    {
+                        "-- SQL Row Recover - Undo Scripts",
+                        $"-- Generated: {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
+                        $"-- Database: {cmbDatabase.SelectedItem}",
+                        $"-- Table: {cmbTable.SelectedItem}",
+                        "-- WARNING: Review each statement carefully before executing!",
+                        string.Empty,
+                        $"USE {SqlIdentifier.Quote(cmbDatabase.SelectedItem.ToString()!)};",
+                        "GO",
+                        string.Empty
+                    });
 
-                    System.IO.File.WriteAllText(tempFile, header + txtUndoScripts.Text);
+                    string sql = header + txtUndoScripts.Text;
+                    sql = sql.Replace("\r\n", "\n")
+                        .Replace('\r', '\n')
+                        .Replace("\n", Environment.NewLine);
+                    System.IO.File.WriteAllText(tempFile, sql);
                     dte.ItemOperations.OpenFile(tempFile);
 
                     SetStatus("Undo scripts opened in new query window");

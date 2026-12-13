@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using SqlRowRecover.Core;
 using SqlRowRecover.Core.Models;
 using System.Data;
 
@@ -33,7 +34,7 @@ public class TransactionLogReader
         CancellationToken ct = default)
     {
         var sql = $"""
-            USE [{databaseName}];
+            USE {SqlIdentifier.Quote(databaseName)};
 
             SELECT TOP (@MaxRecords)
                 [Current LSN],
@@ -83,7 +84,7 @@ public class TransactionLogReader
         // The backup path goes in parameter position 3 (1-indexed),
         // and the rest are NULL device paths.
         var sql = $"""
-            USE [{databaseName}];
+            USE {SqlIdentifier.Quote(databaseName)};
 
             SELECT TOP (@MaxRecords)
                 [Current LSN],
@@ -131,7 +132,7 @@ public class TransactionLogReader
         ReadTransactionTimesAsync(string databaseName, CancellationToken ct = default)
     {
         var sql = $"""
-            USE [{databaseName}];
+            USE {SqlIdentifier.Quote(databaseName)};
 
             SELECT
                 [Transaction ID],
@@ -174,13 +175,10 @@ public class TransactionLogReader
         string tableName,
         CancellationToken ct = default)
     {
-        // Parse schema and table from "dbo.Customers" format
-        var parts = tableName.Split('.');
-        var schema = parts.Length > 1 ? parts[0] : "dbo";
-        var table = parts.Length > 1 ? parts[1] : parts[0];
+        var (schema, table) = SqlIdentifier.SplitTableName(tableName);
 
         var sql = $"""
-            USE [{databaseName}];
+            USE {SqlIdentifier.Quote(databaseName)};
 
             SELECT
                 c.column_id,

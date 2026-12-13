@@ -1,3 +1,4 @@
+using SqlRowRecover.Core;
 using SqlRowRecover.Core.Models;
 using System.Globalization;
 using System.Text;
@@ -58,7 +59,7 @@ public static class UndoScriptGenerator
         bool hasIdentity = cols.Any(c => identityColumns.Contains(c.Key));
 
         var sb = new StringBuilder();
-        sb.AppendLine($"-- Undo DELETE at LSN {row.Lsn} (TxId: {row.TransactionId})");
+        sb.AppendLine($"-- Undo DELETE at LSN {FormatCommentValue(row.Lsn)} (TxId: {FormatCommentValue(row.TransactionId)})");
 
         if (row.Timestamp.HasValue)
             sb.AppendLine($"-- Transaction time: {row.Timestamp.Value:yyyy-MM-dd HH:mm:ss.fff}");
@@ -68,12 +69,12 @@ public static class UndoScriptGenerator
 
         sb.AppendLine($"INSERT INTO {qualifiedTable} (");
 
-        sb.AppendLine("    " + string.Join(",\n    ",
-            cols.Select(c => $"[{c.Key}]")));
+        sb.AppendLine("    " + string.Join("," + Environment.NewLine + "    ",
+            cols.Select(c => SqlIdentifier.Quote(c.Key))));
 
         sb.AppendLine(") VALUES (");
 
-        sb.AppendLine("    " + string.Join(",\n    ",
+        sb.AppendLine("    " + string.Join("," + Environment.NewLine + "    ",
             cols.Select(c => FormatValue(c.Value))));
 
         sb.AppendLine(");");
@@ -114,14 +115,14 @@ public static class UndoScriptGenerator
             whereCols = cols;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"-- Undo INSERT at LSN {row.Lsn} (TxId: {row.TransactionId})");
+        sb.AppendLine($"-- Undo INSERT at LSN {FormatCommentValue(row.Lsn)} (TxId: {FormatCommentValue(row.TransactionId)})");
 
         if (row.Timestamp.HasValue)
             sb.AppendLine($"-- Transaction time: {row.Timestamp.Value:yyyy-MM-dd HH:mm:ss.fff}");
 
         sb.AppendLine($"DELETE TOP(1) FROM {qualifiedTable}");
-        sb.AppendLine("WHERE " + string.Join("\n  AND ",
-            whereCols.Select(c => $"[{c.Key}] = {FormatValue(c.Value)}")));
+        sb.AppendLine("WHERE " + string.Join(Environment.NewLine + "  AND ",
+            whereCols.Select(c => $"{SqlIdentifier.Quote(c.Key)} = {FormatValue(c.Value)}")));
         sb.AppendLine(";");
 
         return sb.ToString();
@@ -162,20 +163,20 @@ public static class UndoScriptGenerator
             return null;
 
         var sb = new StringBuilder();
-        sb.AppendLine($"-- Undo UPDATE at LSN {row.Lsn} (TxId: {row.TransactionId})");
+        sb.AppendLine($"-- Undo UPDATE at LSN {FormatCommentValue(row.Lsn)} (TxId: {FormatCommentValue(row.TransactionId)})");
         sb.AppendLine("-- WARNING: Partial row modification — verify column mapping");
 
         if (row.Timestamp.HasValue)
             sb.AppendLine($"-- Transaction time: {row.Timestamp.Value:yyyy-MM-dd HH:mm:ss.fff}");
 
         sb.AppendLine($"UPDATE TOP(1) {qualifiedTable}");
-        sb.AppendLine("SET " + string.Join(",\n    ",
-            oldCols.Select(c => $"[{c.Key}] = {FormatValue(c.Value)}")));
+        sb.AppendLine("SET " + string.Join("," + Environment.NewLine + "    ",
+            oldCols.Select(c => $"{SqlIdentifier.Quote(c.Key)} = {FormatValue(c.Value)}")));
 
         if (newCols.Count > 0)
         {
-            sb.AppendLine("WHERE " + string.Join("\n  AND ",
-                newCols.Select(c => $"[{c.Key}] = {FormatValue(c.Value)}")));
+            sb.AppendLine("WHERE " + string.Join(Environment.NewLine + "  AND ",
+                newCols.Select(c => $"{SqlIdentifier.Quote(c.Key)} = {FormatValue(c.Value)}")));
         }
 
         sb.AppendLine(";");
@@ -186,13 +187,11 @@ public static class UndoScriptGenerator
     /// <summary>
     /// Formats "dbo.Customers" as "[dbo].[Customers]".
     /// </summary>
-    private static string FormatTableName(string tableName)
-    {
-        var parts = tableName.Split('.');
-        if (parts.Length == 2)
-            return $"[{parts[0]}].[{parts[1]}]";
-        return $"[dbo].[{parts[0]}]";
-    }
+    private static string FormatTableName(string tableName) =>
+        SqlIdentifier.QuoteTableName(tableName);
+
+    private static string FormatCommentValue(string value) =>
+        value.Replace('\r', ' ').Replace('\n', ' ');
 
     private static string FormatValue(object? value) => value switch
     {
@@ -209,7 +208,7 @@ public static class UndoScriptGenerator
         long l => l.ToString(),
         Guid g => $"'{g}'",
         byte[] bytes => $"0x{FormatHex(bytes)}",
-        _ => $"N'{value}'"
+        _ => $"N'{Convert.ToString(value, CultureInfo.InvariantCulture)?.Replace("'", "''")}'"
     };
 
     private static string FormatHex(byte[] bytes)

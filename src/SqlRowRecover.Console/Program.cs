@@ -264,7 +264,8 @@ class Program
         {
             DataSource = server,
             InitialCatalog = database,
-            TrustServerCertificate = true
+            Encrypt = true,
+            TrustServerCertificate = false
         };
 
         if (trustedConnection)
